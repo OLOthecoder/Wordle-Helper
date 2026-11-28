@@ -1,1 +1,243 @@
 
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Wordle Helper</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            background-color: #f4f4f4;
+        }
+
+        #board {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            margin-top: 30px;
+        }
+
+        .row {
+            display: flex;
+            gap: 5px;
+        }
+
+        .letter-box {
+            width: 55px;
+            height: 55px;
+            border: 2px solid #888;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 28px;
+            font-weight: bold;
+            background-color: white;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+
+        .gray {
+            background-color: #787c7e;
+            color: white;
+            border-color: #787c7e;
+        }
+
+        .yellow {
+            background-color: #c9b458;
+            color: white;
+            border-color: #c9b458;
+        }
+
+        .green {
+            background-color: #6aaa64;
+            color: white;
+            border-color: #6aaa64;
+        }
+
+        #instructions {
+            margin-top: 25px;
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <h1>Wordle Helper</h1>
+
+    <p>Enter your guesses using your keyboard.</p>
+    <p>Click each letter to cycle through its colors.</p>
+
+    <div id="board">
+
+        {% for r in range(6) %}
+        <div class="row">
+
+            {% for c in range(5) %}
+            <div class="letter-box" id="r{{r}}_c{{c}}"></div>
+            {% endfor %}
+
+        </div>
+        {% endfor %}
+
+    </div>
+
+    <p id="instructions">
+        Type letters to enter a guess. Press Enter when finished.
+    </p>
+
+    <script>
+         
+// Keep track of every letter and its color
+let game_state = [];
+
+for (let r = 0; r < 6; r++) {
+
+    let row = [];
+
+    for (let c = 0; c < 5; c++) {
+
+        row.push({
+            letter: "",
+            color: ""
+        });
+
+    }
+
+    game_state.push(row);
+}
+
+
+let activeRow = 0;
+let activeCol = 0;
+
+
+let letterBoxes = document.querySelectorAll(".letter-box");
+
+
+for (let i = 0; i < letterBoxes.length; i++) {
+    letterBoxes[i].addEventListener("click", color_click);
+}
+
+
+function color_click() {
+    let id = this.id;
+
+    let parts = id.substring(1).split("_c");
+
+    let r = Number(parts[0]);
+    let c = Number(parts[1]);
+
+    if (game_state[r][c].letter == "") {
+        return;
+    }
+
+    let currentColor = game_state[r][c].color;
+    let nextColor = "";
+
+    if (currentColor === "") {
+        nextColor = "gray";
+    }
+    else if (currentColor === "gray") {
+        nextColor = "yellow";
+    }
+    else if (currentColor === "yellow") {
+        nextColor = "green";
+    }
+    else {
+        nextColor = "";
+    }
+
+    game_state[r][c].color = nextColor;
+
+    this.classList.remove("gray", "yellow", "green");
+
+    if (game_state[r][c].color != "") {
+        this.classList.add(game_state[r][c].color);
+    }
+}
+
+document.addEventListener("keydown", function(event) {
+
+    // Don't allow input after all six rows are used
+    if (activeRow >= 6) {
+        return;
+    }
+
+    let key = event.key;
+
+    if (key.length === 1 && key.toLowerCase() >= "a" && key.toLowerCase() <= "z") {
+        console.log("Letter entered:", key);
+
+        // Don't allow more than five letters
+        if (activeCol < 5) {
+
+            let letter = event.key.toUpperCase();
+
+            let box = document.getElementById(
+                `r${activeRow}_c${activeCol}`
+            );
+
+            // Update the game state
+            game_state[activeRow][activeCol].letter = letter;
+            game_state[activeRow][activeCol].color = "";
+
+            // Display the letter
+            box.textContent = letter;
+
+            activeCol++;
+        }
+
+    }
+
+    // Backspace removes the previous letter
+    else if (event.key === "Backspace") {
+
+        event.preventDefault();
+
+        if (activeCol > 0) {
+
+            activeCol--;
+
+            let box = document.getElementById(
+                `r${activeRow}_c${activeCol}`
+            );
+
+            // Clear the game state
+            game_state[activeRow][activeCol].letter = "";
+            game_state[activeRow][activeCol].color = "";
+
+            // Clear the box
+            box.textContent = "";
+            box.classList.remove("gray", "yellow", "green");
+        }
+
+    }
+
+    // Enter moves to the next row
+    else if (event.key === "Enter") {
+
+        if (activeCol === 5 && activeRow < 5) {
+
+            activeRow++;
+            activeCol = 0;
+
+        }
+
+    }
+
+});
+
+
+ 
+    </script>
+
+</body>
+</html>
